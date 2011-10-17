@@ -86,5 +86,5 @@ Detroit EMail is distributable in accordance with the GPLv3 license.
 
 ## SEE ALSO
 
-dnote(1)
+detroit(1)
 
