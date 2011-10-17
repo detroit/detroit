@@ -18,16 +18,16 @@ for defining a github service.
 
   * `sitemap` - List of directories and files to transfer.
     If a single directory entry is given then the contents
-    of that directory will be transfered. Defaults to `site`,
+    of that directory will be transferred. Defaults to `site`,
     `website` or `doc`.
 
   * `keep` - List of any files/directory to not overwrite in branch.
 
 ## EXAMPLES
 
-If you keep your website in a project subdirectory called either
+If you keep your website in a project sub-directory called either
 `site`, `web`, `website` or `www`, and failing those, `doc` or `docs`,
-then the defaults settings are likely sufficiant.
+then the defaults settings are likely sufficient.
 
     github:
       active: true
@@ -47,7 +47,7 @@ instead.
 
     $ ln -s doc site/doc
 
-You can check soft-links into with git and they will be transfered as
+You can check soft-links into with git and they will be transferred as
 if the real file when copied to the gh-pages file. So a more complex
 `sitemap` is really only needed when more specific selections or
 complex globs are needed.
