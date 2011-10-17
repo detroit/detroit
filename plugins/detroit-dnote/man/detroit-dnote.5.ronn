@@ -4,14 +4,14 @@ detroit-dnote(5) - extract developers notes from ruby source code
 ## DESCRIPTION
 
 The DNote plug-in for Detroit utilize the DNote command line tool
-to extract notes from source code and construct nicely formated
+to extract notes from source code and construct nicely formatted
 documentation out of it.
 
 
 ## OPTIONS
 
 The following options can be used in the Detroit assembly file
-for defining a dnote service.
+for defining a DNote service.
 
   * `labels` - List of labels to document. The default list includes
      `TODO`, `FIXME`, `OPTIMIZE`, and `DEPRECATE`.
@@ -33,7 +33,7 @@ for defining a dnote service.
 
 ## EXAMPLES
 
-The simplist entry is
+The simplest entry is
 
     dnote:
       output: NOTES.rdoc
@@ -82,4 +82,4 @@ Detroit DNote is distributable in accordance with the GPLv3 license.
 
 ## SEE ALSO
 
-dnote(1)
+detroit(1), dnote(1)
