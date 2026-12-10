@@ -1,0 +1,7 @@
+#!mast .ruby bin lib man qed test [A-Z]*.*
+lib/detroit-turn.rb
+man/detroit-turn.5
+man/detroit-turn.5.html
+man/detroit-turn.5.ronn
+COPYING.md
+README.md
