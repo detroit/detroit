@@ -1,0 +1,12 @@
+.reap/digest
+.yardoc
+doc/
+log/
+pkg/
+tmp/
+man/*.5
+man/*.html
+web/
+*.gem
+Gemfile.lock
+
