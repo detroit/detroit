@@ -1,0 +1,37 @@
+---
+gem:
+  active: true
+
+qedoc:
+  active: false
+  files : demo/
+  title : Detroit
+  output: QED.md
+
+yard:
+  active   : true
+  readme   : [ "README.md" ]
+  topfiles : [ "*.md", "*,txt" ]
+  files    : [ lib ]
+  exclude  : [ lib/detroit.yml ]
+  output   : doc
+  extra    : ~
+  priority : 1
+
+dnote:
+  title : Source Notes
+  output: log/NOTES.rdoc
+
+locat:
+  active: false
+
+github:
+  folder: web
+
+announce:
+  tool: email
+  mailto : 
+    - ruby-talk@ruby-lang.org
+    - rubyworks-mailinglist@googlegroups.com
+    - transfire@gmail.com
+
