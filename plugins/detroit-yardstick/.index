@@ -1,0 +1,56 @@
+---
+revision: 2013
+type: ruby
+sources:
+- var
+authors:
+- name: T. Sawyer
+  email: transfire@gmail.com
+organizations:
+- name: Rubyworks
+requirements:
+- version: 0.4.0+
+  name: detroit
+- name: detroit-standard
+- name: yardstick
+- groups:
+  - test
+  development: true
+  name: qed
+conflicts: []
+alternatives: []
+resources:
+- type: home
+  uri: http://detroit.github.com/
+  label: Homepage
+- type: code
+  uri: http://github.com/detroit/detroit-yardstick
+  label: Source Code
+- type: bugs
+  uri: http://github.com/detroit/detroit-yardstick/issues
+  label: Issue Tracker
+- type: mail
+  uri: http://groups.google.com/group/rubyworks-mailinglist
+  label: Mailing List
+repositories:
+- name: upstream
+  scm: git
+  uri: git://github.com/rubyworks/detroit-yardstick.git
+categories: []
+copyrights:
+- holder: Rubyworks
+  year: '2011'
+  license: GPL-3.0
+customs: []
+paths:
+  lib:
+  - lib
+name: detroit-yardstick
+title: Detroit Yardstick
+summary: Yardstick plugin for Detroit
+created: '2011-10-16'
+description: "Yardstick plugin for Detroit build system. This plugin generates a documentation
+  \ncoverage report for YARD documentation during the post-document phase."
+suite: detroit
+version: 0.4.1
+date: '2014-01-15'

@@ -1,0 +1,10 @@
+--title "Detroit Yardstick"
+--readme README.md
+--output-dir doc
+--private
+--protected
+lib/*.rb
+-
+*.md
+*.txt
+
