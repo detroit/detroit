@@ -1,0 +1,13 @@
+*.gem
+*.lock
+.ergo/digest
+.yardoc
+doc/
+log/
+pkg/
+tmp/
+web/
+man/*.5
+man/*.html
+Gemfile.lock
+
