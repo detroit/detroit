@@ -1,0 +1,8 @@
+--readme README.md
+--output-dir doc
+--protected
+--private
+lib/*.rb
+-
+*.md
+*.txt
