@@ -24,7 +24,7 @@ module Detroit
     #
     def email(options)
       #options[:file] = localize(options[:file]) if options[:file]
-      emailer = Emailer.new(options.rekey)
+      emailer = Emailer.new(options.transform_keys(&:to_sym))
       success = emailer.email
       if Exception === success
         puts "Email failed: #{success.message}."
@@ -74,8 +74,7 @@ module Detroit
       end
 
       def new_with_environment(options={})
-        environment_options.merge(options.rekey)
-        new(options)
+        new(environment_options.merge(options.transform_keys(&:to_sym)))
       end
     end
 
@@ -97,7 +96,7 @@ module Detroit
     def initialize(options={})
       require_smtp
 
-      options = options.rekey
+      options = options.transform_keys(&:to_sym)
 
       if not options[:server]
         options = self.class.environment_options.merge(options)
@@ -135,7 +134,7 @@ module Detroit
     #
 
     def email(options={})
-      options.rekey
+      options = options.transform_keys(&:to_sym)
 
       message = options[:message] || self.message
       subject = options[:subject] || self.subject
@@ -149,7 +148,7 @@ module Detroit
       raise ArgumentError, "missing email field -- mailto"  unless mailto
       raise ArgumentError, "missing email field -- subject" unless subject
 
-      passwd ||= password("#{account} password: ")
+      passwd = self.passwd || password("#{account} password: ")
 
       mailto = [mailto].flatten.compact
 
@@ -157,7 +156,7 @@ module Detroit
       msg << "From: #{from}\n"
       msg << "To: #{mailto.join(';')}\n"
       msg << "Subject: #{subject}\n"
-      msg << ""
+      msg << "\n"
       msg << message
 
       #p server, port, domain, account, passwd, login, secure if verbose?
@@ -204,12 +203,10 @@ module Detroit
     end
 
     #
+    #
+    # Net::SMTP is the net-smtp gem, bundled with Ruby since 3.1.
     def require_smtp
-      begin
-        require 'net/smtp_tls'
-      rescue LoadError
-        require 'net/smtp'
-      end
+      require 'net/smtp'
     end
 
   end
@@ -238,7 +235,7 @@ end
     #
     def email(message, settings)
       settings ||= {}
-      settings.rekey!
+      settings.transform_keys!(&:to_sym)
 
       server    = settings[:server]
       account   = settings[:account]  || ENV['EMAIL_ACCOUNT']
@@ -270,7 +267,7 @@ end
       msg << "From: #{mail_from}\n"
       msg << "To: #{mail_to.join(';')}\n"
       msg << "Subject: #{subject}\n"
-      msg << ""
+      msg << "\n"
       msg << message
 
       begin
