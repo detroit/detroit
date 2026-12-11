@@ -1,5 +1,40 @@
 # RELEASE HISTORY
 
+## 0.5.0 / unreleased
+
+Detroit runs again, on Ruby 3.1 and later, before its retirement. Project
+metadata now comes from the project's gemspec instead of Indexer's `.index`
+file, and the plugins, merged into this repository, are packaged with
+Detroit as one gem.
+
+Changes:
+
+* Read project metadata from the gemspec (`Detroit::Metadata`); Indexer is
+  no longer used, and Detroit's own `.index` and `var/` are gone.
+* Package the plugins in `plugins/` with Detroit, except the defunct
+  grancher, rubyforge and turn.
+* Port the plugins still on the pre-0.4 interface (qed, qedoc, mast, ronn,
+  rspec, syntax, minitest) and those that called the removed `system`
+  hook (yard, vclog), so all of them register with the Standard assembly.
+* Restore the `initialize_requires` and `initialize_defaults` hooks the
+  plugins use.
+* Fix finding the Toolchain file and the project root, the header for
+  long paths, the Ruby DSL (`Script.new` with a block, named tools, and
+  Facets' `rekey`), YAML imports and empty YAML scripts.
+* Email: send with net-smtp, use the password given rather than always
+  asking, separate the headers from the body, and build the release
+  announcement from the gemspec and the history file.
+* GitHub: use `git` instead of Grit, publish new files, and work with
+  repositories whose default branch isn't `master`.
+* Fix bugs in the dnote, qedoc, ronn, rspec, vclog and yardstick plugins
+  found by running them.
+* Minitest's load path defaults to the gemspec's `require_paths`, as
+  RSpec's and Syntax's do.
+* Failing specs stop the run, as failing tests and demos do.
+* Terminal width comes from `io/console`, without the `stty` warning when
+  there is no terminal.
+
+
 ## 0.4.0 / 2014-01-14
 
 The big change of this release is the swapping of terminology of
