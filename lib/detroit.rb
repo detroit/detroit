@@ -1,24 +1,10 @@
-module Detroit
-  # Access to this project's metadata.
-  def self.metadata
-    @metadata ||= (
-      require 'yaml'
-      YAML.load(File.new(File.dirname(__FILE__) + '/detroit.yml'))
-    )
-  end
-
-  # Access to project metadata via constants.
-  def self.const_missing(name)
-    metadata[name.to_s.downcase] || super(name)
-  end
-end
+require_relative 'detroit/version'
 
 require 'pathname'
 require 'erb'           # Erb is used to to script YAML-based schedule files.
 require 'optparse'      # OptionParser is used for command line parsing.
 require 'yaml'          # Yea like we don't all ride a YAML.
 
-require 'indexer'       # Indexer is used to provide project metadata.
 require 'ansi/terminal' # The ANSI gem is used to colorize terminal output.
 require 'ansi/code'
 

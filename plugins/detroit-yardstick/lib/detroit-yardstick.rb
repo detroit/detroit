@@ -12,7 +12,7 @@ module Detroit
   class Yardstick < Tool
 
     # Designed to work with the Standard assembly attaching to the 
-    # `post-document` station.
+    # `aft-document` station, after the documentation is generated.
     #
     # @!parse
     #   include Standard
@@ -82,11 +82,11 @@ module Detroit
       ::Yardstick.measure(yard_config).puts($stdout)
     end
 
-    # This tool ties into the `post_document` station of the standard assembly.
+    # This tool ties into the `aft_document` station of the standard assembly.
     #
     # @return [Boolean,Symbol]
     def assemble?(station, options={})
-      return :save if station == :post_document
+      return :save if station == :aft_document
       return false
     end
 
@@ -94,7 +94,7 @@ module Detroit
 
     #
     def yard_config
-      Yardstick::Config.coerce(yard_options)
+      ::Yardstick::Config.coerce(yardstick_options)
     end
 
     #
@@ -107,7 +107,7 @@ module Detroit
 
       opts[:require_exact_threshold] = exact
 
-      opts[:threshold] = threshold if threashold
+      opts[:threshold] = threshold if threshold
       opts[:rules]     = rules     if rules
 
       return opts

@@ -1,6 +1,6 @@
-module Detroit
+require_relative 'metadata'
 
-  require 'indexer'
+module Detroit
 
   def self.project(root)
     Project.factory(root)
@@ -75,16 +75,12 @@ module Detroit
       @config ||= Config.new(root)
     end
 
-    # TODO: Indexer's Loadable module is confusing!!!
-
-    # Access to project metadata. Metadata is handled by Indexer.
-    # If a specific project type has different needs then override
-    # this method. The return value should work akin to an OpenStruct
-    # instance, and if possible it should respond to `#to_h` method.
+    # Access to project metadata. A project without a gemspec has
+    # only a name (its directory's) and no other fields.
     #
-    # @return [Indexer::Metadata]
+    # @return [Metadata]
     def metadata
-      @metadata ||= Indexer::Metadata.open(root)
+      @metadata ||= Metadata.new(nil, root)
     end
 
     # If method is missing see if it is a piece of metadata.
@@ -117,21 +113,11 @@ module Detroit
     #end
 
     #
-    def metadata
-      @metadata ||= (
-        if index_file
-          Indexer::Metadata.open(root)
-        elsif file = gemspec_file
-          Indexer::Metadata.from_gemspec(file)
-        else
-          super # TODO: what metadata?
-        end
-      )
-    end
-
+    # Metadata read from the project's gemspec.
     #
-    def index_file
-		  Dir[File.join(root, ".index")].first
+    # @return [Metadata]
+    def metadata
+      @metadata ||= Metadata.from_gemspec(gemspec_file)
     end
 
     #

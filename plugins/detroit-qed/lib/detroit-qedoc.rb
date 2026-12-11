@@ -1,4 +1,4 @@
-require 'detroit/tool'
+require 'detroit-standard'
 
 module Detroit
 
@@ -11,6 +11,7 @@ module Detroit
   #
   # QED can generate an HTML representation of the QED documents.
   class Qedoc < Tool
+    include Standard
 
     #  A T T R I B U T E S
 
@@ -33,7 +34,7 @@ module Detroit
       when Array
         output.each{ |path| assert_path(path) }
       else
-        assert_path(path)
+        assert_path(output)
       end
       @output = output
     end
@@ -81,11 +82,12 @@ module Detroit
       end
     end
 
-    # Mark the output directory as out of date.
+    # Mark the output as out of date.
     def reset
-      if directory?(output)
-        utime(0, 0, output)
-        report "Reset #{output}" #unless trial?
+      output_files.each do |path|
+        next unless File.exist?(path)
+        utime(0, 0, path)
+        report "Reset #{path}" #unless trial?
       end
     end
 
@@ -93,11 +95,12 @@ module Detroit
     def clean
     end
 
-    # Remove qedoc output directory.
+    # Remove qedoc output.
     def purge
-      if directory?(output)
-        rm_r(output)
-        status "Removed #{output}" unless trial?
+      output_files.each do |path|
+        next unless File.exist?(path)
+        rm_r(path)
+        status "Removed #{path}" unless trial?
       end
     end
 

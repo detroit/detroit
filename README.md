@@ -1,12 +1,7 @@
 # Detroit
 
-[Website](http://rubyworks.github.io/detroit) /
-[Report Issue](http://github.com/rubyworks/detroit/issues) /
-[Development](http://github.com/rubyworks/detroit)
-
-[![Build Status](http://travis-ci.org/rubyworks/detroit.png)](http://travis-ci.org/rubyworks/detroit) 
-[![Gem Version](https://badge.fury.io/rb/detroit.png)](http://badge.fury.io/rb/detroit) &nbsp; &nbsp;
-[![Flattr Me](http://api.flattr.com/button/flattr-badge-large.png)](http://flattr.com/thing/324911/Rubyworks-Ruby-Development-Fund)
+[Report Issue](https://github.com/detroit/detroit/issues) /
+[Development](https://github.com/detroit/detroit)
 
 
 ## About
@@ -26,20 +21,25 @@ a set of production *lines* each with a series of named *stations*, or
 tool instances in a configuration file placed in a project's root
 directory. This file can be written in either YAML or a Ruby DSL.
 
-For example, a RubyForge tool can be configured:
+For example, a project's `Toolchain` file might hold:
 
-    rubyforge:
-      tool: Rubyforge
-      sitemap:
-        site: <%= name %>
-      active: true
+    ---
+    tests:
+      tool: minitest
+      tests: [test/test_*.rb]
+
+    rdoc:
+      title: <%= title %> <%= version %>
+      output: doc/rdoc
+
+    gem:
+      gemspec: <%= name %>.gemspec
 
 As this example demonstrates, tool configurations can draw on project
-metadata via ERB embedded tags. Detroit gathers this information using
-[.index](http://dotruby.github.com/indexer) file, but the data source
-can be customized to meet the needs of different projects. (For instance,
-for Ruby projects, if no .index file is found, Detroit will attempt get the
-information from a .gemspec file.)
+metadata via ERB embedded tags. Detroit reads this information from the
+project's gemspec: `name`, `version`, `summary`, `description`, `authors`,
+`email`, `homepage` and the rest, plus `title`, which is the gemspec's
+`metadata['title']` if given, otherwise the name capitalized.
 
 With tool configuration and metadata in place, using Detroit is simply
 a matter of passing a stop to the `detroit` command. 
@@ -59,8 +59,8 @@ main line which entails a route with ordred stops:
     analyze     # run code analysis
     document    # generate documentation
     package     # create packages
-    verify      # post package verification (eg. integration tests)
     install     # install package locally
+    verify      # post package verification (eg. integration tests)
     publish     # publish website/documentation
     release     # release packages
     deploy      # deply system to servers
@@ -82,61 +82,63 @@ the `site` track is specified along with `publish` stop.
 
     $ detroit site:publish
 
-Please see http://rubyworks.github.com/detroit for more details on how to
-use Detroit, including the creation of tracks, stops and tool plugins.
-Also try the `--help` option to see the detroit command's help
-information.
+Try the `--help` option to see the detroit command's help information.
+Each plugin's manual, in its `man/` directory, documents its settings.
 
 
 ## Install
 
-Detroit can, of course, be installed via RubyGems:
+Detroit needs Ruby 3.1 or later. The plugins are packaged with it, so
+building the gem from this repository gives Detroit and every working
+plugin:
 
-    $ gem install detroit
+    $ gem build detroit.gemspec
+    $ gem install detroit-0.5.0.gem
 
-Once installed, developers need to also install the specific plugins
-for the tools to be used. For example,
+(The newest release on RubyGems is 0.4.1, from 2014, which does not run on
+current Ruby. It and the plugins' own gems need `gem install detroit-NAME`
+for each plugin.)
 
-    $ gem install detroit-github
-    $ gem install detroit-minitest
-    $ gem install detroit-yard
-
-If using Bundler, just add these to the project's Gemfile instead.
+The tools themselves are separate gems, installed as needed: `rdoc`,
+`yard`, `qed`, `rspec-core`, `minitest`, `mast`, `ronn-ng`, `dnote`,
+`vclog`, `yardstick`.
 
 
 ## Plugins
 
 The plugins were once separate repositories in the
 [detroit](https://github.com/detroit) organization. They are now here,
-in `plugins/`, each with its own history, gemspec and licence. Their
-release tags carry the plugin's name, as `detroit-rdoc-0.4.0`; Detroit's
-own tags are plain version numbers.
+in `plugins/`, each with its own history and licence. Their release tags
+carry the plugin's name, as `detroit-rdoc-0.4.0`; Detroit's own tags are
+plain version numbers. Detroit's gemspec packages each working plugin's
+`lib/` with Detroit; the packaging files left in a plugin's directory
+(`.gemspec`, `.index`, `var/`) are those of its last separate release.
 
-| Directory | What it is |
-|-----------|------------|
-| `plugins/detroit-commons` | Meta-package with Detroit and most official plugins |
-| `plugins/detroit-custom` | Custom tool plugin |
-| `plugins/detroit-dnote` | DNote plugin |
-| `plugins/detroit-email` | Email plugin |
-| `plugins/detroit-erbside` | Erbside inline template plugin |
-| `plugins/detroit-extconf` | Extconf.rb compile plugin |
-| `plugins/detroit-gem` | RubyGems plugin |
-| `plugins/detroit-github` | GitHub plugin |
-| `plugins/detroit-grancher` | Grancher plugin |
-| `plugins/detroit-locat` | LOCat plugin |
-| `plugins/detroit-mast` | Mast plugin |
-| `plugins/detroit-minitest` | MiniTest plugin |
-| `plugins/detroit-qed` | QED plugin |
-| `plugins/detroit-rdoc` | RDoc plugin |
-| `plugins/detroit-ronn` | Ronn plugin |
-| `plugins/detroit-rspec` | RSpec plugin |
-| `plugins/detroit-rubyforge` | RubyForge plugin |
-| `plugins/detroit-standard` | Standard Assembly |
-| `plugins/detroit-syntax` | Ruby syntax checker |
-| `plugins/detroit-turn` | Turn test runner plugin |
-| `plugins/detroit-vclog` | VCLog plugin |
-| `plugins/detroit-yard` | YARD plugin |
-| `plugins/detroit-yardstick` | Documentation coverage reports for YARD |
+| Directory | What it is | Status (Ruby 3.4, December 2026) |
+|-----------|------------|--------|
+| `plugins/detroit-commons` | Meta-package with Detroit and most official plugins | Not needed now |
+| `plugins/detroit-custom` | Custom tool plugin | Works |
+| `plugins/detroit-dnote` | DNote plugin | Works |
+| `plugins/detroit-email` | Email plugin | Works |
+| `plugins/detroit-erbside` | Erbside inline template plugin | Erbside itself fails to load |
+| `plugins/detroit-extconf` | Extconf.rb compile plugin | Loads; not run |
+| `plugins/detroit-gem` | RubyGems plugin | Works (`package` run; `install` and `release` not) |
+| `plugins/detroit-github` | GitHub plugin | Works (gh-pages) |
+| `plugins/detroit-grancher` | Grancher plugin | Defunct; not packaged |
+| `plugins/detroit-locat` | LOCat plugin | LOCat needs gitlab-grit, which does not build |
+| `plugins/detroit-mast` | Mast plugin | Works |
+| `plugins/detroit-minitest` | MiniTest plugin | Works |
+| `plugins/detroit-qed` | QED and QEDoc plugins | Works |
+| `plugins/detroit-rdoc` | RDoc and RI plugins | Works |
+| `plugins/detroit-ronn` | Ronn plugin | Works with ronn-ng (whose HTML output fails with Mustache 1.1) |
+| `plugins/detroit-rspec` | RSpec plugin | Works |
+| `plugins/detroit-rubyforge` | RubyForge plugin | Defunct (RubyForge closed in 2014); not packaged |
+| `plugins/detroit-standard` | Standard Assembly | Works |
+| `plugins/detroit-syntax` | Ruby syntax checker | Works |
+| `plugins/detroit-turn` | Turn test runner plugin | Defunct; not packaged |
+| `plugins/detroit-vclog` | VCLog plugin | Works |
+| `plugins/detroit-yard` | YARD plugin | Works |
+| `plugins/detroit-yardstick` | Documentation coverage reports for YARD | Works |
 
 
 ## Issues

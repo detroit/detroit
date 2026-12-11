@@ -1,14 +1,15 @@
-## initialize
+## Loading a toolchain script
 
-Load toolchain script written in Ruby DSL.
+A project's toolchain script lists the tools Detroit is to use and their
+settings. `Detroit::Script` reads it, written in Ruby or in YAML.
 
-    check do |ruby|
-      Detroit::Toolchain::Script.new(ruby)
-    end
+### Ruby
 
-    ok <<-HERE
+In Ruby, a tool is configured by calling its class name with a block.
+
+    script = Detroit::Script.new do
       Email :myself do |s|
-        s.mailto = 'transfire@gmail.com'
+        s.mailto = 'me@example.org'
         s.active = true
       end
 
@@ -16,42 +17,75 @@ Load toolchain script written in Ruby DSL.
         s.exclude = ['lib/plugins']
         s.active  = false
       end
-    HERE
-
-Load toolchain script from a file written in Ruby DSL.
-
-    check do |file|
-      path = File.join(root_dir, file)
-      Detroit::Toolchain::Script.new(File.new(path))
     end
 
-    ok 'samples/example_toolchain.rb'
+A name given first becomes the tool's key. Without one, the key is the
+class name in lower case.
 
-Load toolchain script text written in YAML"
+    script.tools.keys.assert == ['myself', 'syntax']
+    script.tools['myself']['tool'].assert == 'Email'
+    script.tools['myself']['mailto'].assert == 'me@example.org'
+    script.tools['syntax']['active'].assert == false
 
-    check do |yaml|
-      Detroit::Toolchain::Script.new(yaml)
+`tool` configures a tool by name, with its settings as a hash.
+
+    script = Detroit::Script.new do
+      tool :tests, :tool => 'custom', :test => 'sh "rake test"'
     end
 
-    ok <<-HERE
+    script.tools['tests'].assert == {'tool' => 'custom', 'test' => 'sh "rake test"'}
+
+A Ruby script is loaded from a file the same way.
+
+    File.write('Assembly.rb', <<~RUBY)
+      RDoc do |s|
+        s.output = 'doc'
+      end
+    RUBY
+
+    script = Detroit::Script.load(File.new('Assembly.rb'))
+    script.tools['rdoc']['output'].assert == 'doc'
+
+### YAML
+
+In YAML, each entry is a tool. A file without an extension is read as YAML
+when it begins with `---`.
+
+    File.write('Toolchain', <<~YAML)
       ---
       myself:
-        service: email
-        mailto : transfire@gmail.com
-        active : true
-      end
+        tool: email
+        mailto: me@example.org
+        active: true
 
       syntax:
         exclude: [lib/plugins]
-        active : false
-    HERE
+        active: false
+    YAML
 
-Load toolchain script from a file written in YAML.
+    script = Detroit::Script.load(File.new('Toolchain'))
+    script.tools['myself']['mailto'].assert == 'me@example.org'
+    script.tools['syntax']['exclude'].assert == ['lib/plugins']
 
-    check do |file|
-      path = File.join(root_dir, file)
-      Detroit::Toolchain::Script.new(File.new(path))
-    end
+The YAML passes through ERB first, with the project's metadata, read from
+its gemspec, at hand.
 
-    ok 'samples/example_toolchain.yml'
+    File.write('sample.gemspec', <<~RUBY)
+      Gem::Specification.new do |s|
+        s.name    = 'sample'
+        s.version = '1.2.3'
+        s.summary = 'A sample project'
+        s.authors = ['Someone']
+      end
+    RUBY
 
+    File.write('Toolchain', <<~YAML)
+      ---
+      announce:
+        tool: email
+        subject: "[ANN] <%= title %> <%= version %> released"
+    YAML
+
+    project = Detroit::Project.factory(Dir.pwd)
+    script  = Detroit::Script.load(File.new('Toolchain'), project)
+    script.tools['announce']['subject'].assert == '[ANN] Sample 1.2.3 released'

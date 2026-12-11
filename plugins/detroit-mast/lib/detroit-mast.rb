@@ -1,10 +1,11 @@
-require 'detroit/tool'
+require 'detroit-standard'
 
 module Detroit
 
   # Mast Tool
   #
   class Mast < Tool
+    include Standard
 
     # Default MANIFEST filename.
     DEFAULT_FILENAME = 'MANIFEST'
@@ -96,6 +97,7 @@ module Detroit
 
     #
     def initialize_requires
+      require 'stringio'  # mast 1.4 uses StringIO without requiring it
       require 'mast'
     end
 
@@ -107,9 +109,12 @@ module Detroit
       @output  = (file || project.root + DEFAULT_FILENAME).to_s
     end
 
-    #
+    # The project's manifest file, matched by name ignoring case.
+    # (Dir.glob's FNM_CASEFOLD doesn't apply to literal names.)
     def file
-      project.root.glob("MANIFEST{,.txt}", File::FNM_CASEFOLD).first
+      project.root.children.find do |f|
+        f.file? && f.basename.to_s =~ /\Amanifest(\.txt)?\z/i
+      end
     end
 
     #
