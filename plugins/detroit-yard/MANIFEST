@@ -1,0 +1,8 @@
+#!mast .index bin demo lib man test spec *.md *.txt
+lib/detroit-yard.rb
+man/detroit-yard.5
+man/detroit-yard.5.html
+man/detroit-yard.5.ronn
+LICENSE.txt
+README.md
+NOTICE.txt

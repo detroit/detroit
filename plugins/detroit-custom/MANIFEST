@@ -1,0 +1,10 @@
+#!mast .index .yardopts bin demo lib man test spec *.md *.txt
+.index
+.yardopts
+lib/detroit-custom.rb
+man/detroit-custom.5
+man/detroit-custom.5.html
+man/detroit-custom.5.ronn
+README.md
+HISTORY.md
+LICENSE.txt

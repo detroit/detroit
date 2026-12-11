@@ -1,0 +1,9 @@
+#!mast .ruby bin lib man qed test [A-Z]*.*
+.ruby
+lib/detroit-ronn.rb
+man/detroit-ronn.5
+man/detroit-ronn.5.html
+man/detroit-ronn.5.ronn
+LICENSE.txt
+README.rdoc
+COPYING.rdoc

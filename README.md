@@ -104,6 +104,41 @@ for the tools to be used. For example,
 If using Bundler, just add these to the project's Gemfile instead.
 
 
+## Plugins
+
+The plugins were once separate repositories in the
+[detroit](https://github.com/detroit) organization. They are now here,
+in `plugins/`, each with its own history, gemspec and licence. Their
+release tags carry the plugin's name, as `detroit-rdoc-0.4.0`; Detroit's
+own tags are plain version numbers.
+
+| Directory | What it is |
+|-----------|------------|
+| `plugins/detroit-commons` | Meta-package with Detroit and most official plugins |
+| `plugins/detroit-custom` | Custom tool plugin |
+| `plugins/detroit-dnote` | DNote plugin |
+| `plugins/detroit-email` | Email plugin |
+| `plugins/detroit-erbside` | Erbside inline template plugin |
+| `plugins/detroit-extconf` | Extconf.rb compile plugin |
+| `plugins/detroit-gem` | RubyGems plugin |
+| `plugins/detroit-github` | GitHub plugin |
+| `plugins/detroit-grancher` | Grancher plugin |
+| `plugins/detroit-locat` | LOCat plugin |
+| `plugins/detroit-mast` | Mast plugin |
+| `plugins/detroit-minitest` | MiniTest plugin |
+| `plugins/detroit-qed` | QED plugin |
+| `plugins/detroit-rdoc` | RDoc plugin |
+| `plugins/detroit-ronn` | Ronn plugin |
+| `plugins/detroit-rspec` | RSpec plugin |
+| `plugins/detroit-rubyforge` | RubyForge plugin |
+| `plugins/detroit-standard` | Standard Assembly |
+| `plugins/detroit-syntax` | Ruby syntax checker |
+| `plugins/detroit-turn` | Turn test runner plugin |
+| `plugins/detroit-vclog` | VCLog plugin |
+| `plugins/detroit-yard` | YARD plugin |
+| `plugins/detroit-yardstick` | Documentation coverage reports for YARD |
+
+
 ## Issues
 
 All in all, Detroit works well. There are some rough edges with regards
