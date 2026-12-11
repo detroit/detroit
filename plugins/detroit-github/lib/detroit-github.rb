@@ -1,4 +1,5 @@
 require 'detroit-standard'
+require 'tmpdir'
 
 module Detroit
 
@@ -103,13 +104,11 @@ module Detroit
         abort "Can't setup gh-pages at #{folder}. Directory already exists."
       end
 
-      # does the master repo have a gh-pages branch?
-      new = !master.branches.find{ |b| b.name == branch }
-
-      if new
-        create_branch
-      else
+      # does the remote have a gh-pages branch?
+      if branch_exists?
         clone_branch
+      else
+        create_branch
       end
 
       update_gitignore
@@ -120,9 +119,7 @@ module Detroit
       !child
     end
 
-    # Publish sitemap files to branch (gh-pages).
-    #
-    # @todo Should we `git add --all` ?
+    # Publish the pages folder's files to the pages branch (gh-pages).
     #
     # @return [void]
     def publish
@@ -134,25 +131,17 @@ module Detroit
       #copy_files  # post_generate assembly ?
 
       chdir(pgdir) do
-        #sh %[git add -A]
-        sh %[git commit -q -a -m "#{message}"]
+        sh %[git add -A]
+        sh %[git commit -q -m "#{message}"]
         sh %[git push #{remote} #{branch}]
       end
     end
 
     # Remove temporary directory.
     def clean
-      rm_r File.join(Dir.tmpdir, 'detroit', 'github')
+      dir = File.join(Dir.tmpdir, 'detroit', 'github')
+      rm_r(dir) if File.directory?(dir)
     end
-
-    # @method :station_publish(opts = {})
-    station :prepare
-
-    # @method :station_publish(opts = {})
-    station :publish
-
-    # @method :station_clean(opts = {})
-    station :clean
 
     # This tool ties into the `prepare`, `publish` and `clean` stations of the
     # standard assembly.
@@ -161,7 +150,7 @@ module Detroit
     def assemble?(station, options={})
       return true if station == :prepare
       return true if station == :publish
-      return true if station == :purge
+      return true if station == :clean
       return false
     end
 
@@ -171,81 +160,60 @@ module Detroit
     # that appeared to require duplicate commits, once in pgdir and
     # then in root.
 
-    # Clone the repo to a local folder, checkout the pages
-    # branch and remove the master branch.
+    # Clone just the pages branch of the repo to a local folder.
     #
     def clone_branch
-      sh %[git clone #{url} #{pgdir}]
-      Dir.chdir(pgdir) do
-        sh %[git checkout #{branch}]
-        sh %[git branch -d master]
-      end
+      sh %[git clone --branch #{branch} --single-branch #{url} #{pgdir}]
     end
 
-    # TODO: This assumes we started out on master. Look up current and swtich back to that.
-
-    # If the gh-pages branch doesn't exist we need to create it.
+    # If the gh-pages branch doesn't exist we need to create it,
+    # as an orphan branch with a placeholder page.
     def create_branch
-      sh %[git clone #{url} #{pgdir}]
+      sh %[git clone --no-checkout #{url} #{pgdir}]
       Dir.chdir(pgdir) do
-        sh %[git symbolic-ref HEAD refs/heads/#{branch}]
-        sh %[rm .git/index]
-        sh %[git clean -fdxq]
+        sh %[git checkout --orphan #{branch}]
+        sh %[git rm -rfq --ignore-unmatch .]
         sh %[echo "My GitHub Page" > index.html]
-        sh %[git add .]
-        sh %[git commit -a -m "First pages commit."]
+        sh %[git add index.html]
+        sh %[git commit -m "First pages commit."]
         sh %[git push origin #{branch}]
-        sh %[git checkout #{branch}]
-        sh %[git branch -d master]
       end
     end
 
     # Only updates .gitignore if folder is not already present.
     def update_gitignore
-      file = File.join(root, '.gitignore')
+      file = File.join(project.root, '.gitignore')
       if File.exist?(file)
         done = false
         File.readlines(file).each do |line|
           done = true if line.strip == folder
         end
-        append(file, folder) unless done
+        append(file, "#{folder}\n") unless done
       else
-        write(file, folder)
+        write(file, "#{folder}\n")
       end
     end
 
     # TODO: Does the Project provide the site folder?
 
-    # TODO: Switch to `scm` gem if it is better than grit.
-
-    # Require Grit.
-    def initialize_requires
-      require 'grit'
-    end
-
-    # Get a cached Grit::Repo instance.
-    def master
-      @master ||= Grit::Repo.new(root)
-    end
-
-    # Remote URL for master.
+    # Remote URL of the project's repository.
     def url
-      @url ||= master.config["remote.#{remote}.url"]
+      @url ||= IO.popen(['git', '-C', project.root.to_s, 'config', '--get', "remote.#{remote}.url"], &:read).strip
     end
 
-    # Child Grit::Repo instance, i.e. a repo just for gh-pages.
+    # Does the remote repository have the pages branch?
+    def branch_exists?
+      system('git', 'ls-remote', '--exit-code', '--heads', url, branch, out: File::NULL)
+    end
+
+    # The pages folder, if it is already a git checkout.
     def child
-      @child ||= \
-        begin
-          Grit::Repo.new(pgdir) if File.directory?(pgdir)
-        rescue Grit::InvalidGitRepositoryError
-          nil          
-        end
+      pgdir if File.directory?(File.join(pgdir, '.git'))
     end
 
     # Location of child folder.
     def pgdir
-      @pgdir ||= File.join(root,folder)
+      @pgdir ||= File.join(project.root, folder)
     end
 
     # Cached system temporary directory.
@@ -255,11 +223,6 @@ module Detroit
         mkdir_p(tmpdir)
         tmpdir
       )
-    end
-
-    #
-    def root
-      project ? project.root : Dir.pwd
     end
 
     # TODO: Add support to copy files from project root to gh-pages folder.

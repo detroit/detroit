@@ -1,4 +1,4 @@
-require 'detroit/tool'
+require 'detroit-standard'
 
 module Detroit
 
@@ -9,6 +9,7 @@ module Detroit
 
   # Run QED tests.
   class Qed < Tool
+    include Standard
 
     # Demonstration files (or globs).
     attr_accessor :files
@@ -66,6 +67,7 @@ module Detroit
     #
     def test
       options = {
+        :files    => files,
         :omit     => omit,
         :format   => format,
         :mode     => mode,
@@ -76,8 +78,10 @@ module Detroit
         :trace    => trace?
       }
 
-      session = QED::Session.new(files, options)
-      session.run
+      session = QED::Session.new(options)
+      success = session.run
+
+      abort "Aborted due to demo failures. Use --force to override." unless success or force?
     end
 
   private

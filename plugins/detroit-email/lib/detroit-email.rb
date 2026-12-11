@@ -151,17 +151,22 @@ module Detroit
       announce
     end
 
-    # Message to send. Defaults to a generated release announcement.
+    # Message to send: the contents of #file if given, otherwise a
+    # release announcement made from #parts.
     def message
       @message ||= (
         path = Dir[file].first if file
-        if path
-          project.announcement(File.new(file))
-        else
-          parts.map{ |part| /^file:\/\// =~ part.to_s ? $' : part }
-          project.announcement(*parts)
-        end
+        path ? File.read(path) : announcement
       )
+    end
+
+    # A release announcement, one paragraph per part. A part is one of
+    # `:message`, `:description`, `:resources` and `:notes` (the newest
+    # section of the project's history file), or `file://PATH` for the
+    # contents of a file, or else text to include as is. (`:changes` was
+    # a generated changelog and is no longer made.)
+    def announcement
+      parts.map{ |part| announcement_part(part) }.compact.join("\n\n") + "\n"
     end
 
     # Confirm announcement
@@ -245,6 +250,39 @@ module Detroit
     #
     def approve?(state)
       state[:destination] == :promote
+    end
+
+    # Text for one part of the announcement, or nil to leave it out.
+    def announcement_part(part)
+      case part.to_s
+      when 'message'
+        "#{metadata.title} #{metadata.version} has been released."
+      when 'description'
+        metadata.description || metadata.summary
+      when 'resources'
+        links = metadata.resources.map{ |name, uri| "* #{name}: #{uri}" }
+        links.join("\n") unless links.empty?
+      when 'notes'
+        release_notes
+      when 'changes'
+        nil
+      when %r{\Afile://}
+        File.read($')
+      else
+        part.to_s
+      end
+    end
+
+    # The newest release's section of the history file: from the first
+    # heading that names a version to the next one.
+    def release_notes
+      path = project.root.children.find do |f|
+        f.file? && f.basename.to_s =~ /\A(history|changes|changelog|release_?notes)(\.\w+)?\z/i
+      end
+      return nil unless path
+      heading  = /^(?:#+|=+)\s.*\d+\.\d+/
+      sections = path.read.split(/(?=#{heading})/).select{ |sec| sec =~ /\A#{heading}/ }
+      sections.first && sections.first.strip
     end
 
   end
