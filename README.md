@@ -1,7 +1,16 @@
 # Detroit
 
-[Report Issue](https://github.com/detroit/detroit/issues) /
-[Development](https://github.com/detroit/detroit)
+## Detroit is retired
+
+Detroit is no longer developed, and this repository is archived and kept
+for reference. Its job is now done by Rake, Bundler's gem tasks and
+continuous integration services such as GitHub Actions.
+
+The last release on RubyGems is 0.4.0. The code here is 0.5.0, which was
+never released: it runs on Ruby 3.1 to 4.0, reads project metadata from the
+gemspec, and packages the working plugins, merged in from their own
+repositories under `plugins/`, into a single gem. To try it, build the gem
+from this repository (`gem build detroit.gemspec`).
 
 
 ## About
