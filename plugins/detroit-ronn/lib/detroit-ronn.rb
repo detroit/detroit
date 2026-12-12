@@ -1,10 +1,13 @@
-require 'detroit/tool'
+require 'detroit-standard'
+require 'shellwords'
+require 'time'
 
 module Detroit
 
   # RONN Tool
   #
   class Ronn < Tool
+    include Standard
 
     # Default manpage directoy.
     DEFAULT_DIRECTORY = 'man'
@@ -27,7 +30,7 @@ module Detroit
 
     # Make sure data is in the YYYY-MM-DD format.
     def date=(date)
-      @date = Time.parse(date).strftime('%Y-%M-%D')
+      @date = Time.parse(date.to_s).strftime('%Y-%m-%d')
     end
 
     # Publishing group or individual (bottom-left).
@@ -46,15 +49,19 @@ module Detroit
     #
     # @todo Can we do this in code instead of shelling out?
     def generate
-      argv = []
-      argv << %[ronn]
-      argv << %[--date="#{date}"]
-      argv << %[--manual="#{manual}"]
-      argv << %[--organization="#{organiation}"]
+      files = Dir[File.join(folder, '*.ronn')]
+      if files.empty?
+        report "No .ronn files in #{folder}."
+        return
+      end
 
-      sh argv.join(' ')
+      argv = ['ronn']
+      argv << "--date=#{date}" if date
+      argv << "--manual=#{title}" if title
+      argv << "--organization=#{organization}" if organization
+      argv.concat(files)
 
-      # report ""
+      sh argv.shelljoin
     end
 
     # Mark man pages as out-of-date.
@@ -80,8 +87,7 @@ module Detroit
       end
     end
 
-    # It's important to update the manifest before other generators, so
-    # this plugs into the :pre_generate phase.
+    # Generate the man pages on the `generate` station.
     def assemble(station, options={})
       case station
       when :generate then generate
@@ -97,10 +103,10 @@ module Detroit
 
     #
     def initialize_defaults
-      @date         = Time.now.strftime('%Y-%M-%D')
+      @date         = Time.now.strftime('%Y-%m-%d')
       @title        = project.metadata.title
-      @organization = project.metadata.organization
-      @folder       = DEFUALT_DIRECTORY
+      @organization = project.metadata.organization || project.metadata.authors.first
+      @folder       = DEFAULT_DIRECTORY
     end
 
     #

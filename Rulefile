@@ -8,21 +8,8 @@ ignore 'pkg', 'web'
 #  system "pom news | git tag -a -F - #{version}"
 #end
 
-file 'var/*' do
-  system 'index -u var'
-end
-
-file 'MANIFEST' do
-  update_manifest
-end
-
 file 'lib/**/*' do
   exit -1 if !system('detroit test')
-  update_manifest
-end
-
-def update_manifest
-  @update_manifest ||= system "mast -u"
 end
 
 # Integrate git hooks ?

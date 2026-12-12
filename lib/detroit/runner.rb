@@ -93,8 +93,15 @@ module Detroit
     end
 
     # Find the project's detroit configuration script.
+    #
+    # Matched by name, ignoring case: `Toolchain`, `.assembly.yml` and so
+    # on. (Dir.glob's FNM_CASEFOLD doesn't apply to literal names.)
     def script_file
-      @script_file ||= root.glob("{.,}#{FILE_NAME}{,.rb,.yml,.yaml}", :casefold).first
+      @script_file ||= (
+        root.children.select(&:file?).find do |f|
+          f.basename.to_s =~ /\A\.?(assembly|toolchain)(\.rb|\.ya?ml)?\z/i
+        end or abort "No Assembly or Toolchain file in #{root}."
+      )
     end
 
     #
@@ -391,33 +398,34 @@ module Detroit
       end
     end
 
-	  # File glob for finding root of a project.
+    # File glob for finding root of a project.
     #
     # @return [String]
-	  def root_pattern
-	    "{.index,.git,.hg,.svn,_darcs}"
-	  end
- 
-	  # Project root directory.
+    def root_pattern
+      "{*.gemspec,.gemspec,.git,.hg,.svn,_darcs}"
+    end
+
+    # Project root directory: the nearest directory, from the current
+    # one up, that holds a gemspec or a version control directory.
     #
     # @return [Pathname]
-	  def root
-	    @root ||= (
-	      home = File.expand_path('~')
+    def root
+      @root ||= (
+        home = File.expand_path('~')
         dir  = Dir.pwd
-	      path = nil
+        path = nil
 
-	      while dir != home && dir != '/'
-	        if Dir[root_pattern].first
-	          path = dir
-	          break
-	        end
-	        dir = File.dirname(dir)
-	      end
+        while dir != home && dir != '/'
+          if Dir.glob(root_pattern, base: dir).first
+            path = dir
+            break
+          end
+          dir = File.dirname(dir)
+        end
 
-	      Pathname.new(path || Dir.pwd)
-	    )
-	  end
+        Pathname.new(path || Dir.pwd)
+      )
+    end
 
     # Load a plugin.
     #
@@ -580,7 +588,8 @@ module Detroit
       left  = lstyle.inject(left) { |s, c| ansize(s, c) }
       right = rstyle.inject(right){ |s, c| ansize(s, c) }
 
-      line = separator * screen_width
+      width = [screen_width, left_size + right_size + padding * 2 + 1].max
+      line = separator * width
       line[l, left_size]  = left  if left_size != 0
       line[r, right_size] = right if right_size != 0
 
@@ -602,8 +611,14 @@ module Detroit
     # Get the terminals width.
     #
     # @return [Integer]
+    # Terminal width, or 80 without a terminal. (ANSI::Terminal shells
+    # out to `stty`, which complains on stderr when there's no terminal.)
     def screen_width
-      ANSI::Terminal.terminal_width
+      require 'io/console'
+      cols = IO.console ? IO.console.winsize[1].to_i : 0
+      cols > 0 ? cols : 80
+    rescue SystemCallError
+      80
     end
 
   end

@@ -1,4 +1,4 @@
-require 'detroit/tool'
+require 'detroit-standard'
 
 module Detroit
 
@@ -31,6 +31,7 @@ module Detroit
   #   ruby [ruby_opts] -Ilib -S rcov [rcov_opts] bin/spec -- examples [spec_opts]
   #++
   class RSpec < Tool
+    include Standard
 
     # File glob(s) of spec files. Defaults to ['spec/**/*_spec.rb', 'spec/**/spec_*.rb'].
     attr_accessor :specs
@@ -134,7 +135,9 @@ module Detroit
 
         trace "rspec " + argv.join(' ')
 
-        success = ::RSpec::Core::Runner.run(argv)
+        status = ::RSpec::Core::Runner.run(argv)
+
+        abort "Aborted due to spec failures. Use --force to override." unless status == 0 or force?
       end
     end
 

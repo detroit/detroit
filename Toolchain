@@ -6,7 +6,7 @@ announce:
     - ruby-talk@ruby-lang.org
 
 gem:
-  gemspec: .gemspec
+  gemspec: detroit.gemspec
 
 dnote:
   title: Source Notes

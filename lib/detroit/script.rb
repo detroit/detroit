@@ -67,18 +67,18 @@ module Detroit
     #
     # @return [void]
     def yaml_eval(text)
-      data = YAML.load(erb(text))
+      data = YAML.load(erb(text)) || {}
       if imports = data.delete('import')
         Array(imports).each{ |f| import(f) }
       end
-      @tools = data
+      @tools.update(data)
     end
 
     # Evalute a Ruby script.
     #
     # @return [void]
-    def ruby_eval(*args)
-      @evaluator.instance_eval(*args)
+    def ruby_eval(*args, &block)
+      @evaluator.instance_eval(*args, &block)
     end
 
   public
@@ -101,7 +101,7 @@ module Detroit
         block_context = BlockContext.new(&block)
         settings.update(block_context.settings)
       end
-      @tools[name.to_s] = settings.rekey(&:to_s)
+      @tools[name.to_s] = settings.transform_keys(&:to_s)
     end
 
     # Define a custom tool. A custom tool has no tool class.
@@ -111,7 +111,7 @@ module Detroit
     def custom(name, &block)
       context  = CustomContext.new(&block)
       settings = context.settings
-      @tools[name.to_s] = settings.rekey(&:to_s)
+      @tools[name.to_s] = settings.transform_keys(&:to_s)
     end
 
     # Import tool configuration from another file.
@@ -160,14 +160,14 @@ module Detroit
 	      tool_class = sym.to_s
 	      case tool_class
 	      when /^[A-Z]/
-	        if Hash === args.last
+	        if ::Hash === args.last
 	          args.last[:tool] = tool_class
 	        else
 	          args << {:tool => tool_class}
 	        end
 	        case args.first
 	        when ::String, ::Symbol
-	          name = args.first
+	          name = args.shift
 	        else
 	          name = tool_class.to_s.downcase
 	        end

@@ -23,7 +23,7 @@ module Detroit
   class Yard < Tool
 
     # YARD tool utilizes the standard assembly.
-    system :standard
+    include Standard
 
     # Default location to store yard documentation files.
     DEFAULT_OUTPUT = "doc"

@@ -112,7 +112,7 @@ module Detroit
     #
     # @return [void]
     def reset
-      output.each do |file, format|
+      output_mapping.each do |file, format|
         if File.exist?(file)
           utime(0,0,file)
           report "Marked #{file} as out-of-date."
@@ -124,7 +124,7 @@ module Detroit
     #
     # @return [void]
     def purge
-      output.each do |file, format|
+      output_mapping.each do |file, format|
         if File.exist?(file)
           rm(file)
           report "Removed #{file}"

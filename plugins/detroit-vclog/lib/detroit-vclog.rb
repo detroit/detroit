@@ -13,13 +13,16 @@ module Detroit
   # TODO: Support multiple formats in one pass.
   class VClog < Tool
 
-    system :standard
+    include Standard
 
     #
     VALID_FORMATS = /^(html|yaml|json|xml|rdoc|md|markdown|gnu|txt|atom|rss|ansi)$/
 
     #
     VALID_TYPES = /^(log|rel|history|changelog)$/
+
+    # Format for an output file whose name has no extension.
+    DEFAULT_FORMAT = 'markdown'
 
 
     #  A T T R I B U T E S
@@ -199,7 +202,7 @@ module Detroit
     #
     def verify_format(format, file)
       if format !~ VALID_FORMATS
-        report "Invalid format for `#{file}' - `#{fmt}'."   # report_error
+        report "Invalid format for `#{file}' - `#{format}'."   # report_error
         false
       else
         true
@@ -232,7 +235,8 @@ module Detroit
     #
     def infer_format(file)
       fmt = File.extname(file).sub('.','')
-      fmt = DEFAULT_FORMAT if type.empty?
+      fmt = DEFAULT_FORMAT if fmt.empty?
+      fmt = 'markdown' if fmt == 'md'  # vclog's template name
       fmt
     end
 

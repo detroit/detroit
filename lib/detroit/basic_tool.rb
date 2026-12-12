@@ -121,7 +121,22 @@ module Detroit
     #
     # @return [void]
     def initialize(options={})
+      initialize_requires
+      initialize_defaults
       initialize_options(@options = options)
+    end
+
+    # Require libraries the tool needs. Plugins written before the 0.4
+    # overhaul use this hook rather than #prerequisite.
+    #
+    # @return [void]
+    def initialize_requires
+    end
+
+    # Set default attribute values, before the options are applied.
+    #
+    # @return [void]
+    def initialize_defaults
     end
 
     # Called by `#initialize` to call writers from given options.

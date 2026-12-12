@@ -1,4 +1,4 @@
-require 'detroit/tool'
+require 'detroit-standard'
 
 module Detroit
 
@@ -12,6 +12,7 @@ module Detroit
   #
   # NOTE: This method shells out to the command line using `ruby -c`.
   class Syntax < Tool
+    include Standard
 
     # Files to check.
     attr_accessor :files

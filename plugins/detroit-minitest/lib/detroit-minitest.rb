@@ -1,4 +1,4 @@
-require 'detroit/tool'
+require 'detroit-standard'
 
 module Detroit
 
@@ -7,10 +7,10 @@ module Detroit
     MiniTest.new(options)
   end
 
-  # The MiniTest tool runs tests. For Ruby 1.9+ `minitest/autorun` is
-  # used to run the tests. For older versions of Ruby, `test/unit` is used.
+  # The MiniTest tool runs tests with `minitest/autorun`.
   #
   class MiniTest < Tool
+    include Standard
 
     # By default look for tests in test directory.
     DEFAULT_TESTS = ['test/*_test.rb', 'test/test_*.rb']
@@ -106,7 +106,7 @@ module Detroit
       @tests    = DEFAULT_TESTS
       @exclude  = []
       @ignore   = []
-      @loadpath = []
+      @loadpath = metadata.loadpath
       @requires = []
     end
 
@@ -120,11 +120,7 @@ module Detroit
 
     #
     def autorunner
-      if RUBY_VERSION < '1.9'
-        'test/unit'
-      else
-        'minitest/autorun'
-      end
+      'minitest/autorun'
     end
 
   public

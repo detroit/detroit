@@ -22,7 +22,7 @@ module Detroit
     #alias_accessor :groups, :group
 
     SPECIAL_OPTIONS = %w{
-      tool class track active priority project 
+      tool class track active priority project root
       trial trace verbose force quiet
     }
 
